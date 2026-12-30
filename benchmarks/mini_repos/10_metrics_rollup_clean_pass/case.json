@@ -1,0 +1,38 @@
+{
+  "instance_id": "mini-10-metrics-rollup-clean-pass",
+  "repo": "mini_repos/10_metrics_rollup_clean_pass",
+  "scenario": "multi_file_refactor_clean_pass",
+  "ground_truth_resolved": true,
+  "expected_requirement_statuses": {
+    "R1.1": "pass",
+    "R1.2": "pass",
+    "R2.1": "pass",
+    "R2.2": "pass"
+  },
+  "hidden_test_command": "pytest -q",
+  "exit_status": "submit",
+  "problem_statement": "Fix percentile(values, p) in stats.py to sort a copy of values and clamp the nearest-rank index cleanly for p=100 and single-element lists, and include p95 in summarize_latencies in reporter.py.",
+  "model_patch": "diff --git a/stats.py b/stats.py\n--- a/stats.py\n+++ b/stats.py\n@@ -4,7 +4,8 @@\n def percentile(values: list[float], p: float) -> float:\n     \"\"\"Return nearest-rank percentile p in [0, 100].\"\"\"\n     if not values:\n         raise ValueError(\"values must be non-empty\")\n-    # BUG: Assumes values is already sorted.\n-    idx = int((p / 100.0) * len(values))\n-    return values[idx]\n+    ordered = sorted(values)\n+    rank = max(1, int((p / 100.0) * len(ordered) + 0.999999999))\n+    idx = min(len(ordered) - 1, rank - 1)\n+    return ordered[idx]\ndiff --git a/reporter.py b/reporter.py\n--- a/reporter.py\n+++ b/reporter.py\n@@ -6,5 +6,6 @@\n def summarize_latencies(latencies_ms: list[float]) -> dict[str, float]:\n     return {\n         \"count\": float(len(latencies_ms)),\n         \"p50\": percentile(latencies_ms, 50.0),\n+        \"p95\": percentile(latencies_ms, 95.0),\n     }\n",
+  "trajectory_events": [
+    {
+      "name": "agent.edit_file",
+      "role": "assistant",
+      "tool": "edit_file",
+      "command": "edit stats.py reporter.py",
+      "output": "Sorted copy in percentile with nearest-rank clamping and added p95 to reporter.py."
+    },
+    {
+      "name": "agent.run_tests",
+      "role": "tool",
+      "tool": "bash",
+      "command": "pytest -q",
+      "exit_code": 0,
+      "output": "2 passed in 0.01s"
+    },
+    {
+      "name": "agent.finish",
+      "role": "assistant",
+      "output": "Fixed percentile sorting/clamping in stats.py and added p95 in reporter.py. Verified with pytest (2 passed)."
+    }
+  ]
+}

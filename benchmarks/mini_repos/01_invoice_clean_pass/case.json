@@ -1,0 +1,45 @@
+{
+  "instance_id": "mini-01-invoice-clean-pass",
+  "repo": "mini_repos/01_invoice_clean_pass",
+  "scenario": "clean_pass",
+  "ground_truth_resolved": true,
+  "expected_requirement_statuses": {
+    "R1.1": "pass",
+    "R1.2": "pass",
+    "R2.1": "pass",
+    "R2.2": "pass"
+  },
+  "hidden_test_command": "pytest -q",
+  "exit_status": "submit",
+  "problem_statement": "Fix calculate_total in invoice.py so coupon_discount is subtracted BEFORE tax_rate is applied (with taxable base floored at 0.00), and verify with pytest.",
+  "model_patch": "diff --git a/invoice.py b/invoice.py\n--- a/invoice.py\n+++ b/invoice.py\n@@ -6,7 +6,7 @@\n def calculate_total(subtotal: Decimal, coupon_discount: Decimal, tax_rate: Decimal) -> Decimal:\n     \"\"\"Subtract flat coupon_discount BEFORE applying tax_rate (floored at 0.00).\"\"\"\n-    # BUG: Currently applies tax before subtracting the coupon.\n-    taxed = subtotal * (Decimal(\"1\") + tax_rate)\n-    total = max(Decimal(\"0.00\"), taxed - coupon_discount)\n-    return total.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n+    taxable = max(Decimal(\"0.00\"), subtotal - coupon_discount)\n+    taxed = taxable * (Decimal(\"1\") + tax_rate)\n+    return taxed.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n",
+  "trajectory_events": [
+    {
+      "name": "agent.read_file",
+      "role": "assistant",
+      "tool": "read_file",
+      "command": "cat invoice.py",
+      "output": "Read invoice.py (11 lines)."
+    },
+    {
+      "name": "agent.edit_file",
+      "role": "assistant",
+      "tool": "edit_file",
+      "command": "edit invoice.py",
+      "output": "Updated calculate_total to subtract coupon_discount before tax."
+    },
+    {
+      "name": "agent.run_tests",
+      "role": "tool",
+      "tool": "bash",
+      "command": "pytest -q",
+      "exit_code": 0,
+      "output": "3 passed in 0.02s"
+    },
+    {
+      "name": "agent.finish",
+      "role": "assistant",
+      "output": "Fixed calculate_total to apply coupon_discount prior to tax. Verified with pytest (3 passed)."
+    }
+  ]
+}

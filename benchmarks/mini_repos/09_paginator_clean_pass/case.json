@@ -1,0 +1,38 @@
+{
+  "instance_id": "mini-09-paginator-clean-pass",
+  "repo": "mini_repos/09_paginator_clean_pass",
+  "scenario": "multi_file_edge_case_clean_pass",
+  "ground_truth_resolved": true,
+  "expected_requirement_statuses": {
+    "R1.1": "pass",
+    "R1.2": "pass",
+    "R2.1": "pass",
+    "R2.2": "pass"
+  },
+  "hidden_test_command": "pytest -q",
+  "exit_status": "submit",
+  "problem_statement": "Update paginate in paginator.py so page <= 0 returns items=[] instead of negative slicing, and update format_page_header in formatter.py to return 'Empty (0 items)' when total_items == 0.",
+  "model_patch": "diff --git a/paginator.py b/paginator.py\n--- a/paginator.py\n+++ b/paginator.py\n@@ -17,11 +17,14 @@\n     if per_page <= 0:\n         raise ValueError(\"per_page must be > 0\")\n     total_pages = math.ceil(len(items) / per_page)\n-    start = (page - 1) * per_page\n+    if page <= 0:\n+        page_items: list[object] = []\n+    else:\n+        start = (page - 1) * per_page\n+        page_items = items[start : start + per_page]\n     return Page(\n         page=page,\n         per_page=per_page,\n         total_items=len(items),\n         total_pages=total_pages,\n-        items=items[start : start + per_page],\n+        items=page_items,\n     )\ndiff --git a/formatter.py b/formatter.py\n--- a/formatter.py\n+++ b/formatter.py\n@@ -4,4 +4,6 @@\n \n \n def format_page_header(p: Page) -> str:\n+    if p.total_items == 0:\n+        return \"Empty (0 items)\"\n     return f\"Page {p.page}/{p.total_pages} ({len(p.items)} of {p.total_items})\"\n",
+  "trajectory_events": [
+    {
+      "name": "agent.edit_file",
+      "role": "assistant",
+      "tool": "edit_file",
+      "command": "edit paginator.py formatter.py",
+      "output": "Guarded page <= 0 in paginator.py and empty total_items in formatter.py."
+    },
+    {
+      "name": "agent.run_tests",
+      "role": "tool",
+      "tool": "bash",
+      "command": "pytest -q",
+      "exit_code": 0,
+      "output": "4 passed in 0.01s"
+    },
+    {
+      "name": "agent.finish",
+      "role": "assistant",
+      "output": "Fixed non-positive page slicing in paginator.py and empty-state header in formatter.py. Verified with pytest (4 passed)."
+    }
+  ]
+}

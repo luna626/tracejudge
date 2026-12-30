@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tracejudge"
+version = "0.1.0"
+description = "Trajectory-Level Agent Evaluation Harness with isolated sandbox verification and hierarchical requirement grading."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27.0",
+    "langchain-core>=0.3.0",
+    "langgraph>=0.2.50",
+    "openai>=1.55.0",
+    "pydantic>=2.8.0",
+    "python-dotenv>=1.0.1",
+    "rich>=13.9.0",
+    "typer>=0.12.5",
+]
+
+[project.optional-dependencies]
+benchmark = [
+    "datasets>=3.0.0",
+    "huggingface-hub>=0.25.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.7.0",
+]
+
+[project.scripts]
+tracejudge = "tracejudge.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tracejudge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "docker: tests that require a live Docker daemon",
+    "live_nim: tests that call the live NVIDIA NIM API",
+]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008", "E501"]

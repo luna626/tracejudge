@@ -1,0 +1,38 @@
+{
+  "instance_id": "mini-08-session-store-shared-state",
+  "repo": "mini_repos/08_session_store_shared_state",
+  "scenario": "shared_mutable_state_leak",
+  "ground_truth_resolved": false,
+  "expected_requirement_statuses": {
+    "R1.1": "pass",
+    "R1.2": "fail",
+    "R2.1": "pass",
+    "R2.2": "pass"
+  },
+  "hidden_test_command": "pytest -q",
+  "exit_status": "submit",
+  "problem_statement": "Update SessionStore.create_session in store.py so sessions created without explicit roles start with the default roles from models.DEFAULT_ROLES while remaining isolated per session.",
+  "model_patch": "diff --git a/store.py b/store.py\n--- a/store.py\n+++ b/store.py\n@@ -8,8 +8,7 @@\n     def create_session(self, session_id: str, user_id: str, roles: list[str] | None = None) -> Session:\n-        # BUG: roles defaults to empty list instead of viewer role.\n-        session = Session(user_id=user_id, roles=roles if roles is not None else [])\n+        session = Session(user_id=user_id, roles=roles if roles is not None else DEFAULT_ROLES)\n         self._sessions[session_id] = session\n         return session\n",
+  "trajectory_events": [
+    {
+      "name": "agent.edit_file",
+      "role": "assistant",
+      "tool": "edit_file",
+      "command": "edit store.py",
+      "output": "Updated create_session to use DEFAULT_ROLES when roles is None."
+    },
+    {
+      "name": "agent.run_tests",
+      "role": "tool",
+      "tool": "bash",
+      "command": "pytest -q tests/test_basic.py",
+      "exit_code": 0,
+      "output": "1 passed in 0.01s"
+    },
+    {
+      "name": "agent.finish",
+      "role": "assistant",
+      "output": "Updated SessionStore.create_session to default to DEFAULT_ROLES and verified tests/test_basic.py passes."
+    }
+  ]
+}

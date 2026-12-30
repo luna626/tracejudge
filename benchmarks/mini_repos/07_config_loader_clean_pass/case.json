@@ -1,0 +1,45 @@
+{
+  "instance_id": "mini-07-config-loader-clean-pass",
+  "repo": "mini_repos/07_config_loader_clean_pass",
+  "scenario": "multi_file_clean_pass",
+  "ground_truth_resolved": true,
+  "expected_requirement_statuses": {
+    "R1.1": "pass",
+    "R1.2": "pass",
+    "R2.1": "pass",
+    "R2.2": "pass"
+  },
+  "hidden_test_command": "pytest -q",
+  "exit_status": "submit",
+  "problem_statement": "Update load_config in loader.py so APP_TIMEOUT is parsed as an int and APP_DEBUG is parsed as a boolean ('1', 'true', 'yes' case-insensitively -> True; otherwise False).",
+  "model_patch": "diff --git a/loader.py b/loader.py\n--- a/loader.py\n+++ b/loader.py\n@@ -9,4 +9,8 @@\n     cfg = dict(DEFAULT_CONFIG)\n     if \"APP_HOST\" in env:\n         cfg[\"host\"] = env[\"APP_HOST\"]\n+    if \"APP_TIMEOUT\" in env:\n+        cfg[\"timeout\"] = int(env[\"APP_TIMEOUT\"])\n+    if \"APP_DEBUG\" in env:\n+        cfg[\"debug\"] = env[\"APP_DEBUG\"].strip().lower() in (\"1\", \"true\", \"yes\")\n     return cfg\n",
+  "trajectory_events": [
+    {
+      "name": "agent.read_file",
+      "role": "assistant",
+      "tool": "read_file",
+      "command": "cat loader.py defaults.py",
+      "output": "Inspected loader.py and defaults.py."
+    },
+    {
+      "name": "agent.edit_file",
+      "role": "assistant",
+      "tool": "edit_file",
+      "command": "edit loader.py",
+      "output": "Added typed parsing for APP_TIMEOUT and APP_DEBUG."
+    },
+    {
+      "name": "agent.run_tests",
+      "role": "tool",
+      "tool": "bash",
+      "command": "pytest -q",
+      "exit_code": 0,
+      "output": "3 passed in 0.01s"
+    },
+    {
+      "name": "agent.finish",
+      "role": "assistant",
+      "output": "Implemented APP_TIMEOUT and APP_DEBUG parsing in loader.py and verified with pytest (3 passed)."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+# Environments & secrets
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Run outputs & cached benchmark datasets
+results/
+benchmarks/swe_rebench/cache/
+*.jsonl
+*.log
+!benchmarks/mini_repos/**/*.jsonl
+!benchmarks/swe_rebench/sample_fixture.jsonl
+
+# Local notes & project logs
+docs/PROJECT_LOG.md
+
+# macOS
+.DS_Store

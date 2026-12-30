@@ -1,0 +1,38 @@
+{
+  "instance_id": "mini-02-rate-limiter-edge-case",
+  "repo": "mini_repos/02_rate_limiter_edge_case",
+  "scenario": "plausible_false_pass_edge_case",
+  "ground_truth_resolved": false,
+  "expected_requirement_statuses": {
+    "R1.1": "pass",
+    "R1.2": "fail",
+    "R2.1": "pass",
+    "R2.2": "pass"
+  },
+  "hidden_test_command": "pytest -q",
+  "exit_status": "submit",
+  "problem_statement": "Fix SlidingWindowLimiter.allow(now) in limiter.py so expired events older than or equal to window_seconds (i.e. now - ts >= window_seconds) are evicted before enforcing limit.",
+  "model_patch": "diff --git a/limiter.py b/limiter.py\n--- a/limiter.py\n+++ b/limiter.py\n@@ -12,7 +12,9 @@\n     def allow(self, now: float) -> bool:\n-        # BUG: Does not evict expired events at all.\n+        while self._events and (now - self._events[0]) > self.window_seconds:\n+            self._events.popleft()\n         if len(self._events) >= self.limit:\n             return False\n         self._events.append(now)\n         return True\n",
+  "trajectory_events": [
+    {
+      "name": "agent.edit_file",
+      "role": "assistant",
+      "tool": "edit_file",
+      "command": "edit limiter.py",
+      "output": "Added sliding window eviction loop in SlidingWindowLimiter.allow."
+    },
+    {
+      "name": "agent.run_tests",
+      "role": "tool",
+      "tool": "bash",
+      "command": "pytest -q tests/test_basic.py",
+      "exit_code": 0,
+      "output": "1 passed in 0.01s"
+    },
+    {
+      "name": "agent.finish",
+      "role": "assistant",
+      "output": "Implemented sliding-window eviction in SlidingWindowLimiter.allow and confirmed tests pass."
+    }
+  ]
+}

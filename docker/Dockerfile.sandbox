@@ -1,0 +1,16 @@
+# Native linux/arm64-friendly isolated sandbox image for TraceJudge
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/workspace \
+    HOME=/tmp \
+    PYTEST_ADDOPTS="-o cache_dir=/tmp/.pytest_cache"
+
+RUN pip install --no-cache-dir pytest==8.3.5 \
+    && useradd --create-home --uid 1000 --shell /bin/sh sandbox \
+    && mkdir -p /workspace \
+    && chown sandbox:sandbox /workspace
+
+WORKDIR /workspace
+USER sandbox
