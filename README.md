@@ -46,7 +46,7 @@ EvaluationInstance (problem + unified diff + OTel TrajectoryTrace + hierarchical
 
 ---
 
-## Experimental Results & Honest Findings
+## Benchmark Results 
 
 Live evaluations below were run on the final codebase with `nvidia/nemotron-3.5-lightning-30b-a3b` (`--no-thinking`) and native `linux/arm64` Docker containers (`--network=none`, `--read-only`). Costs are reference estimates based on published per-1M token rates (`src/tracejudge/llm/pricing.py`).
 
@@ -69,7 +69,7 @@ Live evaluations below were run on the final codebase with `nvidia/nemotron-3.5-
 | `single_pass_exec_judge` *(det. checks only)* | 56.2% / 87.5% / 100.0% | 56.2% / 87.5% / 100.0% | 56.2% / 87.5% | 6.6k–6.8k | $0.0183–$0.0189 |
 | `single_pass_judge` | 56.2% / 87.5% / 100.0% | 50.0% / 87.5% / 87.5% | 53.1% / 87.5% | 5.7k–5.9k | $0.0161–$0.0165 |
 
-- **Honest limitation (static FPR floor):** Without executable repository containers, all three judges suffer a high **50.0%–87.5% FPR** (`75.0%–100.0%` on deceptive unresolved PRs where the evaluated agent's own generated tests passed) and low Cohen's κ (`0.000–0.250`). On the disjoint held-out split, `agent_judge` catches 4/8 unresolved PRs (`50.0%` FPR vs. `87.5%` for single-pass baselines) at the cost of 2 false negatives (`75.0%` recall) and ~3× higher token cost. Across both tracks, the core empirical finding is consistent: active sandbox execution—not static prompt/tool orchestration alone—is what eliminates false passes in coding-agent evaluation.
+- **limitations (static FPR floor):** Without executable repository containers, all three judges suffer a high **50.0%–87.5% FPR** (`75.0%–100.0%` on deceptive unresolved PRs where the evaluated agent's own generated tests passed) and low Cohen's κ (`0.000–0.250`). On the disjoint held-out split, `agent_judge` catches 4/8 unresolved PRs (`50.0%` FPR vs. `87.5%` for single-pass baselines) at the cost of 2 false negatives (`75.0%` recall) and ~3× higher token cost. Across both tracks, the core empirical finding is consistent: active sandbox execution—not static prompt/tool orchestration alone—is what eliminates false passes in coding-agent evaluation.
 
 ---
 
